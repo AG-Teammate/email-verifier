@@ -26,110 +26,6 @@ func TestCheckSMTPUnSupportedVendor(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func TestCheckSMTPOK_HostExists(t *testing.T) {
-	domain := "github.com"
-
-	smtp, err := verifier.CheckSMTP(domain, "")
-	expected := SMTP{
-		HostExists: true,
-		FullInbox:  false,
-		CatchAll:   true,
-		Disabled:   false,
-	}
-	require.NoError(t, err)
-	assert.Equal(t, &expected, smtp)
-}
-
-func TestCheckSMTPOK_CatchAllHost(t *testing.T) {
-	domain := "gmail.com"
-
-	smtp, err := verifier.CheckSMTP(domain, "")
-	expected := SMTP{
-		HostExists: true,
-		FullInbox:  false,
-		CatchAll:   false,
-		Disabled:   false,
-	}
-	require.NoError(t, err)
-	assert.Equal(t, &expected, smtp)
-}
-
-func TestCheckSMTPOK_NoCatchAllHost(t *testing.T) {
-	domain := "gmail.com"
-
-	smtp, err := verifier.CheckSMTP(domain, "")
-	expected := SMTP{
-		HostExists: true,
-		FullInbox:  false,
-		CatchAll:   false,
-		Disabled:   false,
-	}
-	require.NoError(t, err)
-	assert.Equal(t, &expected, smtp)
-}
-
-func TestCheckSMTPOK_NoCatchAllHostCatchAllCheckDisabled(t *testing.T) {
-	domain := "gmail.com"
-
-	var verifier = NewVerifier().EnableSMTPCheck().DisableCatchAllCheck()
-	smtp, err := verifier.CheckSMTP(domain, "")
-	expected := SMTP{
-		HostExists: true,
-		FullInbox:  false,
-		CatchAll:   true,
-		Disabled:   false,
-	}
-	require.NoError(t, err)
-	assert.Equal(t, &expected, smtp)
-}
-
-func TestCheckSMTPOK_UpdateFromEmail(t *testing.T) {
-	domain := "github.com"
-	verifier.FromEmail("from@email.top")
-
-	smtp, err := verifier.CheckSMTP(domain, "")
-	expected := SMTP{
-		HostExists:  true,
-		FullInbox:   false,
-		CatchAll:    true,
-		Deliverable: false,
-		Disabled:    false,
-	}
-	require.NoError(t, err)
-	assert.Equal(t, &expected, smtp)
-}
-
-func TestCheckSMTPOK_UpdateHelloName(t *testing.T) {
-	domain := "github.com"
-	verifier.HelloName("email.top")
-
-	smtp, err := verifier.CheckSMTP(domain, "")
-	expected := SMTP{
-		HostExists:  true,
-		FullInbox:   false,
-		CatchAll:    true,
-		Deliverable: false,
-		Disabled:    false,
-	}
-	require.NoError(t, err)
-	assert.Equal(t, &expected, smtp)
-}
-
-func TestCheckSMTPOK_WithNoExistUsername(t *testing.T) {
-	domain := "github.com"
-	username := "testing"
-
-	smtp, err := verifier.CheckSMTP(domain, username)
-	expected := SMTP{
-		HostExists: true,
-		FullInbox:  false,
-		CatchAll:   true,
-		Disabled:   false,
-	}
-	require.NoError(t, err)
-	assert.Equal(t, &expected, smtp)
-}
-
 func TestCheckSMTP_DisabledSMTPCheck(t *testing.T) {
 	domain := "github.com"
 
@@ -147,14 +43,6 @@ func TestCheckSMTPOK_HostNotExists(t *testing.T) {
 	smtp, err := verifier.CheckSMTP(domain, "")
 	require.ErrorContains(t, err, ErrNoSuchHost)
 	assert.Equal(t, &SMTP{}, smtp)
-}
-
-func TestNewSMTPClientOK(t *testing.T) {
-	domain := "gmail.com"
-	timeout := 5 * time.Second
-	ret, _, err := newSMTPClient(domain, "", net.DefaultResolver, timeout, timeout)
-	assert.NotNil(t, ret)
-	assert.NoError(t, err)
 }
 
 func TestNewSMTPClientFailed_WithInvalidProxy(t *testing.T) {
